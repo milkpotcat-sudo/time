@@ -1,121 +1,341 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Flip Clock</title>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+/>
+
+<title>Minimal Flip Clock</title>
 
 <style>
+
 body{
+
   margin:0;
-  background:transparent; /* ←完全融合 */
-  font-family:"Hiragino Sans","Noto Sans JP",sans-serif;
+
+  background:#ffffff;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  height:100vh;
+
+  overflow:hidden;
+
+  font-family:serif;
 }
 
-/* 時計全体（箱なし） */
+
+/* ======================
+   CLOCK
+====================== */
+
 .clock{
-  display:flex;
-  gap:6px;
-  align-items:center;
-  justify-content:center;
-  padding:10px;
-}
 
-/* コロン */
-.colon{
-  font-size:16px;
-  color:#8C817B;
-  opacity:0.5;
-}
-
-/* 数字の札 */
-.digit{
-  width:44px;
-  height:58px;
-  position:relative;
-  perspective:800px;
-}
-
-/* 上下分割風カード */
-.card{
-  position:absolute;
-  width:100%;
-  height:100%;
-  border-radius:10px;
+  width:320px;
 
   display:flex;
-  align-items:center;
   justify-content:center;
+  align-items:center;
 
-  font-size:28px;
-  font-weight:500;
-
-  color:#8C817B;
-
-  /* ←ここが重要：浮かせすぎない */
-  background:rgba(250,245,244,0.35);
-
-  border:1px solid rgba(140,129,123,0.15);
+  gap:10px;
 }
 
-/* 上半分がパタンと動く感じ */
+
+/* ======================
+   CARD
+====================== */
+
 .flip{
-  animation: flip 0.55s ease;
-  transform-origin:50% 50%;
+
+  width:145px;
+  height:118px;
+
+  background:#dcb9a6;
+
+  border-radius:22px;
+
+  position:relative;
+
+  overflow:hidden;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  box-shadow:
+    inset 0 -4px 0 rgba(0,0,0,.05),
+    0 2px 8px rgba(0,0,0,.06);
 }
+
+
+/* ======================
+   CENTER LINE
+====================== */
+
+.flip::before{
+
+  content:"";
+
+  position:absolute;
+
+  left:0;
+  top:50%;
+
+  width:100%;
+  height:1px;
+
+  background:
+    rgba(255,255,255,.22);
+}
+
+
+/* ======================
+   WOOD TEXTURE
+====================== */
+
+.flip::after{
+
+  content:"";
+
+  position:absolute;
+
+  inset:0;
+
+  opacity:.06;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,.4),
+      rgba(255,255,255,.4) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
+
+
+/* ======================
+   NUMBER
+====================== */
+
+.number{
+
+  font-size:68px;
+
+  color:white;
+
+  line-height:1;
+
+  letter-spacing:.02em;
+
+  transform-origin:center top;
+}
+
+
+/* ======================
+   AM PM
+====================== */
+
+.ampm{
+
+  position:absolute;
+
+  left:14px;
+  bottom:12px;
+
+  font-size:13px;
+
+  color:
+    rgba(255,255,255,.75);
+
+  letter-spacing:.08em;
+}
+
+
+/* ======================
+   FLIP
+====================== */
+
+.animate{
+
+  animation:
+    flip .55s ease;
+}
+
 
 @keyframes flip{
-  0%   { transform: rotateX(0deg); }
-  50%  { transform: rotateX(-90deg); opacity:0.4; }
-  100% { transform: rotateX(0deg); }
-}
 
-/* ほんのり影（主張しない） */
-.card{
-  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+  0%{
+    transform:
+      rotateX(0deg);
+  }
+
+  50%{
+    transform:
+      rotateX(-90deg);
+  }
+
+  100%{
+    transform:
+      rotateX(0deg);
+  }
+
 }
 
 </style>
+
 </head>
 
 <body>
 
+
+
 <div class="clock">
-  <div class="digit"><div id="h1" class="card">0</div></div>
-  <div class="digit"><div id="h2" class="card">0</div></div>
 
-  <div class="colon">:</div>
 
-  <div class="digit"><div id="m1" class="card">0</div></div>
-  <div class="digit"><div id="m2" class="card">0</div></div>
+  <div class="flip">
+
+    <div
+      class="number"
+      id="hour"
+    >
+      08
+    </div>
+
+    <div
+      class="ampm"
+      id="ampm"
+    >
+      AM
+    </div>
+
+  </div>
+
+
+
+  <div class="flip">
+
+    <div
+      class="number"
+      id="minute"
+    >
+      42
+    </div>
+
+  </div>
+
+
 </div>
 
+
+
 <script>
-function pad(n){ return n < 10 ? "0"+n : ""+n; }
+
+const hourEl =
+  document.getElementById('hour');
+
+const minuteEl =
+  document.getElementById('minute');
+
+const ampmEl =
+  document.getElementById('ampm');
+
+
+let prevHour = '';
+let prevMinute = '';
+
 
 function updateClock(){
-  const now = new Date();
-  const t = pad(now.getHours()) + pad(now.getMinutes());
 
-  const ids = ["h1","h2","m1","m2"];
+  const now =
+    new Date();
 
-  ids.forEach((id,i)=>{
-    const el = document.getElementById(id);
-    const val = t[i];
+  let hour =
+    now.getHours();
 
-    if(el.textContent !== val){
-      el.textContent = val;
+  let minute =
+    now.getMinutes();
 
-      el.classList.remove("flip");
-      void el.offsetWidth;
-      el.classList.add("flip");
-    }
-  });
+  const ampm =
+    hour >= 12
+      ? 'PM'
+      : 'AM';
+
+
+  hour =
+    hour % 12;
+
+  if(hour === 0)
+    hour = 12;
+
+
+  const hh =
+    String(hour).padStart(2,'0');
+
+  const mm =
+    String(minute).padStart(2,'0');
+
+
+  ampmEl.textContent =
+    ampm;
+
+
+  if(prevHour !== hh){
+
+    hourEl.textContent =
+      hh;
+
+    hourEl.classList.remove(
+      'animate'
+    );
+
+    void hourEl.offsetWidth;
+
+    hourEl.classList.add(
+      'animate'
+    );
+
+    prevHour = hh;
+  }
+
+
+  if(prevMinute !== mm){
+
+    minuteEl.textContent =
+      mm;
+
+    minuteEl.classList.remove(
+      'animate'
+    );
+
+    void minuteEl.offsetWidth;
+
+    minuteEl.classList.add(
+      'animate'
+    );
+
+    prevMinute = mm;
+  }
+
 }
 
+
 updateClock();
-setInterval(updateClock, 10000);
+
+setInterval(
+  updateClock,
+  1000
+);
+
 </script>
 
 </body>
+
 </html>
