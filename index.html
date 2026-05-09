@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flip Clock</title>
+
+<style>
+body{
+  margin:0;
+  background:transparent; /* ←完全融合 */
+  font-family:"Hiragino Sans","Noto Sans JP",sans-serif;
+}
+
+/* 時計全体（箱なし） */
+.clock{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+}
+
+/* コロン */
+.colon{
+  font-size:16px;
+  color:#8C817B;
+  opacity:0.5;
+}
+
+/* 数字の札 */
+.digit{
+  width:44px;
+  height:58px;
+  position:relative;
+  perspective:800px;
+}
+
+/* 上下分割風カード */
+.card{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:10px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  font-size:28px;
+  font-weight:500;
+
+  color:#8C817B;
+
+  /* ←ここが重要：浮かせすぎない */
+  background:rgba(250,245,244,0.35);
+
+  border:1px solid rgba(140,129,123,0.15);
+}
+
+/* 上半分がパタンと動く感じ */
+.flip{
+  animation: flip 0.55s ease;
+  transform-origin:50% 50%;
+}
+
+@keyframes flip{
+  0%   { transform: rotateX(0deg); }
+  50%  { transform: rotateX(-90deg); opacity:0.4; }
+  100% { transform: rotateX(0deg); }
+}
+
+/* ほんのり影（主張しない） */
+.card{
+  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="clock">
+  <div class="digit"><div id="h1" class="card">0</div></div>
+  <div class="digit"><div id="h2" class="card">0</div></div>
+
+  <div class="colon">:</div>
+
+  <div class="digit"><div id="m1" class="card">0</div></div>
+  <div class="digit"><div id="m2" class="card">0</div></div>
+</div>
+
+<script>
+function pad(n){ return n < 10 ? "0"+n : ""+n; }
+
+function updateClock(){
+  const now = new Date();
+  const t = pad(now.getHours()) + pad(now.getMinutes());
+
+  const ids = ["h1","h2","m1","m2"];
+
+  ids.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    const val = t[i];
+
+    if(el.textContent !== val){
+      el.textContent = val;
+
+      el.classList.remove("flip");
+      void el.offsetWidth;
+      el.classList.add("flip");
+    }
+  });
+}
+
+updateClock();
+setInterval(updateClock, 10000);
+</script>
+
+</body>
+</html>
