@@ -3,34 +3,14 @@
 
 <head>
 
-<meta charset="UTF-8" />
+<meta charset="UTF-8">
 
 <meta
   name="viewport"
   content="width=device-width, initial-scale=1.0"
 />
 
-<title>Writing Room Clock</title>
-
-
-
-<link
-rel="preconnect"
-href="https://fonts.googleapis.com"
-/>
-
-<link
-rel="preconnect"
-href="https://fonts.gstatic.com"
-crossorigin
-/>
-
-<link
-href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500&display=swap"
-rel="stylesheet"
-/>
-
-
+<title>Minimal Flip Clock</title>
 
 <style>
 
@@ -38,93 +18,125 @@ body{
 
   margin:0;
 
-  background:transparent;
+  background:#ffffff;
 
   display:flex;
-
   justify-content:center;
+  align-items:center;
 
-  align-items:flex-start;
-
-  min-height:100vh;
-
-  font-family:
-    "Barlow Condensed",
-    sans-serif;
+  height:100vh;
 
   overflow:hidden;
+
+  font-family:serif;
 }
 
 
-
 /* ======================
-   WRAP
+   CLOCK
 ====================== */
 
-.clock-wrap{
+.clock{
 
   width:320px;
 
-  padding:
-    10px 0 2px 0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
 
-  box-sizing:border-box;
-
-  position:relative;
+  gap:10px;
 }
 
 
-
 /* ======================
-   SMALL LAMP
+   CARD
 ====================== */
 
-.lamp{
+.flip{
+
+  width:145px;
+  height:118px;
+
+  background:#dcb9a6;
+
+  border-radius:22px;
+
+  position:relative;
+
+  overflow:hidden;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  box-shadow:
+    inset 0 -4px 0 rgba(0,0,0,.05),
+    0 2px 8px rgba(0,0,0,.06);
+}
+
+
+/* ======================
+   CENTER LINE
+====================== */
+
+.flip::before{
+
+  content:"";
 
   position:absolute;
 
-  top:16px;
-  right:8px;
+  left:0;
+  top:50%;
 
-  width:7px;
-  height:7px;
-
-  border-radius:50%;
+  width:100%;
+  height:1px;
 
   background:
-    rgba(255,226,176,.95);
-
-  box-shadow:
-    0 0 10px rgba(255,220,160,.55),
-    0 0 20px rgba(255,220,160,.18);
-
-  animation:
-    lampGlow 4s ease-in-out infinite;
+    rgba(255,255,255,.22);
 }
-
 
 
 /* ======================
-   MAIN TIME
+   WOOD TEXTURE
 ====================== */
 
-.time{
+.flip::after{
 
-  font-size:62px;
+  content:"";
 
-  line-height:.9;
+  position:absolute;
 
-  letter-spacing:.03em;
+  inset:0;
 
-  font-weight:300;
+  opacity:.06;
 
-  color:#564841;
-
-  margin-bottom:8px;
-
-  position:relative;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,.4),
+      rgba(255,255,255,.4) 2px,
+      transparent 2px,
+      transparent 6px
+    );
 }
 
+
+/* ======================
+   NUMBER
+====================== */
+
+.number{
+
+  font-size:68px;
+
+  color:white;
+
+  line-height:1;
+
+  letter-spacing:.02em;
+
+  transform-origin:center top;
+}
 
 
 /* ======================
@@ -133,123 +145,48 @@ body{
 
 .ampm{
 
-  font-size:16px;
-
-  letter-spacing:.18em;
-
-  margin-left:8px;
-
-  opacity:.72;
-}
-
-
-
-/* ======================
-   DIVIDER
-====================== */
-
-.line{
-
-  width:82px;
-
-  height:1px;
-
-  background:
-    rgba(120,100,90,.22);
-
-  margin:
-    0 0 10px 2px;
-}
-
-
-
-/* ======================
-   WEEKDAY
-====================== */
-
-.weekday{
-
-  font-size:20px;
-
-  letter-spacing:.16em;
-
-  color:#7b6a61;
-
-  margin-left:2px;
-
-  opacity:.88;
-}
-
-
-
-/* ======================
-   INK NOISE
-====================== */
-
-.noise{
-
   position:absolute;
 
-  inset:0;
+  left:14px;
+  bottom:12px;
 
-  opacity:.03;
+  font-size:13px;
 
-  pointer-events:none;
+  color:
+    rgba(255,255,255,.75);
 
-  background-image:
-    radial-gradient(
-      #000 0.5px,
-      transparent 0.5px
-    );
-
-  background-size:
-    4px 4px;
+  letter-spacing:.08em;
 }
 
 
-
 /* ======================
-   GLASS PEN LINE
+   FLIP
 ====================== */
 
-.pen-line{
+.animate{
 
-  position:absolute;
-
-  left:0;
-  top:0;
-
-  width:140px;
-  height:1px;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(180,160,150,.25),
-      transparent
-    );
-
-  opacity:.7;
+  animation:
+    flip .55s ease;
 }
 
 
+@keyframes flip{
 
-/* ======================
-   ANIMATION
-====================== */
-
-@keyframes lampGlow{
-
-  0%,
-  100%{
-
-    opacity:.75;
+  0%{
+    transform:
+      rotateX(0deg);
   }
 
   50%{
-
-    opacity:1;
+    transform:
+      rotateX(-90deg);
   }
+
+  100%{
+    transform:
+      rotateX(0deg);
+  }
+
 }
 
 </style>
@@ -260,50 +197,39 @@ body{
 
 
 
-<div class="clock-wrap">
+<div class="clock">
 
 
+  <div class="flip">
 
-  <div class="pen-line"></div>
+    <div
+      class="number"
+      id="hour"
+    >
+      08
+    </div>
 
-  <div class="noise"></div>
-
-  <div class="lamp"></div>
-
-
-
-  <!-- TIME -->
-
-  <div
-    class="time"
-    id="time"
-  >
-    11:42
-    <span
+    <div
       class="ampm"
       id="ampm"
     >
-      PM
-    </span>
+      AM
+    </div>
+
   </div>
 
 
 
-  <!-- LINE -->
+  <div class="flip">
 
-  <div class="line"></div>
+    <div
+      class="number"
+      id="minute"
+    >
+      42
+    </div>
 
-
-
-  <!-- WEEKDAY -->
-
-  <div
-    class="weekday"
-    id="weekday"
-  >
-    Wednesday
   </div>
-
 
 
 </div>
@@ -312,63 +238,32 @@ body{
 
 <script>
 
-/* ======================
-   ELEMENTS
-====================== */
+const hourEl =
+  document.getElementById('hour');
 
-const time =
-  document.getElementById(
-    'time'
-  );
+const minuteEl =
+  document.getElementById('minute');
 
-const ampm =
-  document.getElementById(
-    'ampm'
-  );
-
-const weekday =
-  document.getElementById(
-    'weekday'
-  );
+const ampmEl =
+  document.getElementById('ampm');
 
 
-/* ======================
-   DAYS
-====================== */
+let prevHour = '';
+let prevMinute = '';
 
-const days = [
-
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday'
-
-];
-
-
-/* ======================
-   UPDATE CLOCK
-====================== */
 
 function updateClock(){
 
   const now =
     new Date();
 
-
   let hour =
     now.getHours();
 
-  const minute =
-    String(
-      now.getMinutes()
-    ).padStart(2,'0');
+  let minute =
+    now.getMinutes();
 
-
-  const period =
+  const ampm =
     hour >= 12
       ? 'PM'
       : 'AM';
@@ -377,40 +272,60 @@ function updateClock(){
   hour =
     hour % 12;
 
-
-  if(hour === 0){
-
+  if(hour === 0)
     hour = 12;
 
+
+  const hh =
+    String(hour).padStart(2,'0');
+
+  const mm =
+    String(minute).padStart(2,'0');
+
+
+  ampmEl.textContent =
+    ampm;
+
+
+  if(prevHour !== hh){
+
+    hourEl.textContent =
+      hh;
+
+    hourEl.classList.remove(
+      'animate'
+    );
+
+    void hourEl.offsetWidth;
+
+    hourEl.classList.add(
+      'animate'
+    );
+
+    prevHour = hh;
   }
 
 
-  time.innerHTML =
+  if(prevMinute !== mm){
 
-    `${hour}:${minute}
+    minuteEl.textContent =
+      mm;
 
-    <span
-      class="ampm"
-      id="ampm"
-    >
+    minuteEl.classList.remove(
+      'animate'
+    );
 
-      ${period}
+    void minuteEl.offsetWidth;
 
-    </span>`;
+    minuteEl.classList.add(
+      'animate'
+    );
 
-
-  weekday.textContent =
-
-    days[
-      now.getDay()
-    ];
+    prevMinute = mm;
+  }
 
 }
 
-
-/* ======================
-   INIT
-====================== */
 
 updateClock();
 
